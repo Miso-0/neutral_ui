@@ -40,6 +40,7 @@ import '../examples/menus/dropdown_button_example.dart';
 import '../examples/menus/expanded_dropdown_example.dart';
 import '../examples/menus/filter_dropdown_example.dart';
 import '../examples/menus/multiple_dropdown_example.dart';
+import '../examples/menus/plain_dropdown_example.dart';
 import '../examples/menus/popup_menu_example.dart';
 import '../examples/menus/search_dropdown_example.dart';
 import '../examples/navigation/expansion_tile_example.dart';
@@ -321,6 +322,14 @@ final List<ComponentCategory> componentCategories = <ComponentCategory>[
             "A searchable team selector displays its selected values as chips.",
         sourcePath: "lib/examples/menus/multiple_dropdown_example.dart",
         builder: (BuildContext context) => const MultipleDropdownExample(),
+      ),
+      ExampleEntry(
+        id: "menus/plain_dropdown",
+        title: "Dropdowns without indicators",
+        description:
+            "hideIndicators removes the arrow and checkmarks, so row styling marks the choice.",
+        sourcePath: "lib/examples/menus/plain_dropdown_example.dart",
+        builder: (BuildContext context) => const PlainDropdownExample(),
       ),
       ExampleEntry(
         id: "menus/popup_menu",

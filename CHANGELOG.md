@@ -1,3 +1,7 @@
+## 0.12.1
+
+- Add `hideIndicators` to `DropdownButton`, `DropdownMenu` and `DropdownMenu.multiple`. When true, the trigger's trailing icon and every option's selection indicator (the default checkmark) are omitted without leaving space, overriding `icon`, `trailingIcon` and any themed `selectedIndicator`. Entry icons and selection behavior are unchanged.
+
 ## 0.12.0
 
 - Turn the example into a Flutter web component library with category routes, search, live previews and exact, self-contained source copying.

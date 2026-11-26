@@ -132,6 +132,7 @@ class DropdownMenu<T> extends StatefulWidget {
     this.leadingIcon,
     this.trailingIcon,
     this.showTrailingIcon = true,
+    this.hideIndicators = false,
     this.width,
     this.menuHeight,
     this.expandedInsets,
@@ -174,6 +175,7 @@ class DropdownMenu<T> extends StatefulWidget {
     this.leadingIcon,
     this.trailingIcon,
     this.showTrailingIcon = true,
+    this.hideIndicators = false,
     this.width,
     this.menuHeight,
     this.expandedInsets,
@@ -255,11 +257,21 @@ class DropdownMenu<T> extends StatefulWidget {
   /// Defaults to a painted [ChevronGlyph] in the field's icon theme. It turns
   /// by [DropdownStyle.iconTurns] (a half turn by default) while the menu is
   /// open, so a single downward arrow flips to point up. Use
-  /// [showTrailingIcon] to omit it.
+  /// [showTrailingIcon] or [hideIndicators] to omit it.
   final Widget? trailingIcon;
 
   /// Whether the trailing slot is included.
   final bool showTrailingIcon;
+
+  /// Whether to omit the trailing icon and every entry's selection indicator,
+  /// such as the default checkmark.
+  ///
+  /// When true, neither takes up space, and this overrides [trailingIcon],
+  /// [showTrailingIcon] and any [DropdownStyle.selectedIndicator] from [style]
+  /// or the theme. Entry [DropdownMenuEntry.leadingIcon] and
+  /// [DropdownMenuEntry.trailingIcon] still show. Selection is still reported
+  /// to accessibility and to the entry's style states.
+  final bool hideIndicators;
 
   /// Overrides the width measured from the widest entry label.
   final double? width;
@@ -779,7 +791,7 @@ class _DropdownMenuState<T> extends State<DropdownMenu<T>>
           isSelected: menuOpen,
           isDisabled: !widget.enabled,
         );
-    final Widget? trailing = widget.showTrailingIcon
+    final Widget? trailing = widget.showTrailingIcon && !widget.hideIndicators
         ? DropdownIcon(
             icon: widget.trailingIcon ?? const ChevronGlyph(),
             open: menuOpen,
@@ -948,12 +960,14 @@ class _DropdownMenuState<T> extends State<DropdownMenu<T>>
           isFocused: entry == _highlighted,
           isDisabled: !entry.enabled || !widget.enabled,
         );
-    final Widget? indicator = resolveStatefulOrDefault<DropdownStyle, Widget>(
-      state,
-      layers,
-      (DropdownStyle style) => style.selectedIndicator,
-      () => defaultSelectionIndicator(selected: state.isSelected),
-    );
+    final Widget? indicator = widget.hideIndicators
+        ? null
+        : resolveStatefulOrDefault<DropdownStyle, Widget>(
+            state,
+            layers,
+            (DropdownStyle style) => style.selectedIndicator,
+            () => defaultSelectionIndicator(selected: state.isSelected),
+          );
     final Widget? leading = indicator == null
         ? entry.leadingIcon
         : Row(

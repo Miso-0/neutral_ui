@@ -91,6 +91,7 @@ class DropdownButton<T> extends StatefulWidget {
     required this.onChanged,
     this.onTap,
     this.icon,
+    this.hideIndicators = false,
     this.isExpanded = false,
     this.menuMaxHeight,
     this.focusNode,
@@ -139,9 +140,17 @@ class DropdownButton<T> extends StatefulWidget {
   ///
   /// Defaults to a painted [ChevronGlyph] in the trigger's icon theme. It turns
   /// by [DropdownStyle.iconTurns] (a half turn by default) while the menu is
-  /// open, so a single downward arrow flips to point up. Pass
-  /// `SizedBox.shrink()` to omit it.
+  /// open, so a single downward arrow flips to point up. Set
+  /// [hideIndicators] to omit it.
   final Widget? icon;
+
+  /// Whether to omit the trailing [icon] and every option's selection
+  /// indicator, such as the default checkmark.
+  ///
+  /// When true, neither takes up space, and this overrides [icon] and any
+  /// [DropdownStyle.selectedIndicator] from [style] or the theme. Selection
+  /// is still reported to accessibility and to the option's style states.
+  final bool hideIndicators;
 
   /// Whether the trigger content fills the available horizontal space.
   final bool isExpanded;
@@ -338,12 +347,14 @@ class _DropdownButtonState<T> extends State<DropdownButton<T>>
           Expanded(child: stack)
         else
           Flexible(child: stack),
-        if (spacing != 0) SizedBox(width: spacing),
-        DropdownIcon(
-          icon: widget.icon ?? const ChevronGlyph(),
-          open: menuOpen,
-          layers: layers,
-        ),
+        if (!widget.hideIndicators) ...<Widget>[
+          if (spacing != 0) SizedBox(width: spacing),
+          DropdownIcon(
+            icon: widget.icon ?? const ChevronGlyph(),
+            open: menuOpen,
+            layers: layers,
+          ),
+        ],
       ],
     );
   }
@@ -393,14 +404,16 @@ class _DropdownButtonState<T> extends State<DropdownButton<T>>
               (BuildContext context, Set<WidgetState> states, Widget? child) {
                 final InteractionState state =
                     InteractionState.fromWidgetStates(states);
-                final Widget? indicator =
-                    resolveStatefulOrDefault<DropdownStyle, Widget>(
-                      state,
-                      layers,
-                      (DropdownStyle style) => style.selectedIndicator,
-                      () =>
-                          defaultSelectionIndicator(selected: state.isSelected),
-                    );
+                final Widget? indicator = widget.hideIndicators
+                    ? null
+                    : resolveStatefulOrDefault<DropdownStyle, Widget>(
+                        state,
+                        layers,
+                        (DropdownStyle style) => style.selectedIndicator,
+                        () => defaultSelectionIndicator(
+                          selected: state.isSelected,
+                        ),
+                      );
                 return Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[

@@ -297,6 +297,132 @@ void main() {
     });
   });
 
+  group('hideIndicators', () {
+    final StateProperty<Widget?> themedMark =
+        StateProperty<Widget?>.resolveWith(
+          (InteractionState state) =>
+              state.isSelected ? const Text('Mark') : null,
+        );
+
+    testWidgets(
+      'DropdownButton drops its icon and a themed indicator without a gap',
+      (WidgetTester tester) async {
+        const Key iconKey = Key('icon');
+        Future<void> pump({required bool hide}) => pumpNeutral(
+          tester,
+          DropdownButtonTheme(
+            data: DropdownStyle(selectedIndicator: themedMark),
+            child: DropdownButton<String>(
+              items: const <DropdownMenuItem<String>>[
+                DropdownMenuItem<String>(value: 'a', child: Text('A')),
+                DropdownMenuItem<String>(value: 'b', child: Text('B')),
+              ],
+              value: 'a',
+              onChanged: (String? value) {},
+              icon: const SizedBox(key: iconKey, width: 10, height: 10),
+              hideIndicators: hide,
+              style: const DropdownStyle(buttonStyle: ButtonStyle(spacing: 8)),
+            ),
+          ),
+        );
+
+        await pump(hide: false);
+        expect(find.byKey(iconKey), findsOneWidget);
+        final double shownWidth = tester
+            .getSize(find.byType(DropdownButton<String>))
+            .width;
+        await tester.tap(find.byType(DropdownButton<String>));
+        await tester.pumpAndSettle();
+        expect(find.text('Mark'), findsOneWidget);
+
+        await pump(hide: true);
+        expect(find.byKey(iconKey), findsNothing);
+        expect(find.byType(ChevronGlyph), findsNothing);
+        expect(
+          tester.getSize(find.byType(DropdownButton<String>)).width,
+          shownWidth - 10 - 8,
+        );
+        await tester.tap(find.byType(DropdownButton<String>));
+        await tester.pumpAndSettle();
+        expect(find.text('Mark'), findsNothing);
+        expect(find.byType(CheckGlyph), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'DropdownMenu drops its trailing icon and checks but keeps entry icons',
+      (WidgetTester tester) async {
+        const Key trailingKey = Key('trailing');
+        const Key entryIconKey = Key('entry-icon');
+        int? selected;
+        await pumpNeutral(
+          tester,
+          DropdownMenuTheme(
+            data: DropdownStyle(selectedIndicator: themedMark),
+            child: DropdownMenu<int>(
+              dropdownMenuEntries: const <DropdownMenuEntry<int>>[
+                DropdownMenuEntry<int>(
+                  value: 1,
+                  label: 'One',
+                  leadingIcon: SizedBox(key: entryIconKey, width: 4),
+                ),
+                DropdownMenuEntry<int>(value: 2, label: 'Two'),
+              ],
+              initialSelection: 1,
+              onSelected: (int? value) => selected = value,
+              selectOnly: true,
+              trailingIcon: const SizedBox(key: trailingKey, width: 10),
+              hideIndicators: true,
+            ),
+          ),
+        );
+        expect(find.byKey(trailingKey), findsNothing);
+        expect(find.byType(ChevronGlyph), findsNothing);
+        await tester.tap(find.byType(DropdownMenu<int>));
+        await tester.pumpAndSettle();
+        expect(find.text('Mark'), findsNothing);
+        expect(find.byType(CheckGlyph), findsNothing);
+        expect(find.byKey(entryIconKey), findsOneWidget);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(MenuPanel),
+            matching: find.text('Two'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(selected, 2);
+      },
+    );
+
+    testWidgets('DropdownMenu.multiple toggles without drawing checks', (
+      WidgetTester tester,
+    ) async {
+      Set<int>? changed;
+      await pumpNeutral(
+        tester,
+        DropdownMenu<int>.multiple(
+          dropdownMenuEntries: const <DropdownMenuEntry<int>>[
+            DropdownMenuEntry<int>(value: 1, label: 'One'),
+            DropdownMenuEntry<int>(value: 2, label: 'Two'),
+          ],
+          selected: const <int>{1},
+          onSelectionChanged: (Set<int> value) => changed = value,
+          selectOnly: true,
+          hideIndicators: true,
+        ),
+      );
+      expect(find.byType(ChevronGlyph), findsNothing);
+      await tester.tap(find.byType(DropdownMenu<int>));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckGlyph), findsNothing);
+      await tester.tap(
+        find.descendant(of: find.byType(MenuPanel), matching: find.text('Two')),
+      );
+      await tester.pumpAndSettle();
+      expect(changed, <int>{1, 2});
+    });
+  });
+
   group('loading indicator default', () {
     testWidgets('loading buttons show painted dots over hidden content', (
       WidgetTester tester,
